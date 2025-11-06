@@ -1,0 +1,101 @@
+-- Create and use database
+CREATE DATABASE company_db;
+USE company_db;
+
+-- Drop tables if they exist (for re-run)
+DROP TABLE IF EXISTS Employee;
+DROP TABLE IF EXISTS Department;
+
+-- Create Department table
+CREATE TABLE Department (
+    dept_id INT PRIMARY KEY AUTO_INCREMENT,
+    dept_name VARCHAR(50) NOT NULL UNIQUE
+);
+
+-- Create Employee table
+CREATE TABLE Employee (
+    emp_id INT PRIMARY KEY AUTO_INCREMENT,
+    emp_name VARCHAR(50) NOT NULL,
+    salary DECIMAL(10,2),
+    dept_id INT,
+    manager_id INT,
+    FOREIGN KEY (dept_id) REFERENCES Department(dept_id)
+);
+
+-- Insert data into Department
+INSERT INTO Department (dept_name) VALUES
+('HR'),
+('Finance'),
+('IT'),
+('Sales');
+
+-- Insert data into Employee
+INSERT INTO Employee (emp_name, salary, dept_id, manager_id) VALUES
+('Amit', 50000, 1, NULL),
+('Riya', 45000, 1, 1),
+('Suresh', 60000, 2, NULL),
+('Neha', 55000, 2, 3),
+('Raj', 70000, 3, NULL),
+('Priya', 65000, 3, 5),
+('Vikas', 40000, 4, NULL),
+('Tina', 38000, 4, 7);
+
+-- Create a View for employee-department info
+CREATE OR REPLACE VIEW emp_dept_view AS
+SELECT e.emp_id, e.emp_name, e.salary, d.dept_name
+FROM Employee e
+JOIN Department d ON e.dept_id = d.dept_id;
+
+-- ---------------------------------------------
+-- 10 SQL Queries: Joins, Subqueries & Views
+-- ---------------------------------------------
+
+-- 1. INNER JOIN - Employees with their department names
+SELECT e.emp_name, d.dept_name
+FROM Employee e
+INNER JOIN Department d ON e.dept_id = d.dept_id;
+
+-- 2. LEFT JOIN - All employees, even if department is missing
+SELECT e.emp_name, d.dept_name
+FROM Employee e
+LEFT JOIN Department d ON e.dept_id = d.dept_id;
+
+-- 3. RIGHT JOIN - All departments, even if no employees
+SELECT e.emp_name, d.dept_name
+FROM Employee e
+RIGHT JOIN Department d ON e.dept_id = d.dept_id;
+
+-- 4. SELF JOIN - Employee and their Manager
+SELECT e.emp_name AS Employee, m.emp_name AS Manager
+FROM Employee e
+LEFT JOIN Employee m ON e.manager_id = m.emp_id;
+
+-- 5. CROSS JOIN - All combinations of employees and departments
+SELECT e.emp_name, d.dept_name
+FROM Employee e
+CROSS JOIN Department d;
+
+-- 6. SUBQUERY - Employees earning more than average salary
+SELECT emp_name, salary
+FROM Employee
+WHERE salary > (SELECT AVG(salary) FROM Employee);
+
+-- 7. SUBQUERY with IN - Employees in Finance or IT departments
+SELECT emp_name
+FROM Employee
+WHERE dept_id IN (SELECT dept_id FROM Department WHERE dept_name IN ('Finance', 'IT'));
+
+-- 8. CORRELATED SUBQUERY - Employees earning more than their department average
+SELECT e.emp_name, e.salary
+FROM Employee e
+WHERE e.salary > (SELECT AVG(salary)
+                  FROM Employee
+                  WHERE dept_id = e.dept_id);
+
+-- 9. Using VIEW - Display data from the created view
+SELECT * FROM emp_dept_view;
+
+-- 10. EXISTS - Departments having at least one employee
+SELECT dept_name
+FROM Department d
+WHERE EXISTS (SELECT 1 FROM Employee e WHERE e.dept_id = d.dept_id);

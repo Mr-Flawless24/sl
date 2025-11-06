@@ -1,0 +1,70 @@
+#include <iostream>
+using namespace std;
+
+// Simple integer absolute (no <cmath>)
+int absInt(int x) {
+    return (x < 0) ? -x : x;
+}
+
+// Check if placing a queen at (row, col) is safe
+bool isSafe(int *cols, int row, int col) {
+    for (int r = 0; r < row; r++) {
+        // same column
+        if (cols[r] == col) return false;
+        // same diagonal
+        if (absInt(cols[r] - col) == (row - r)) return false;
+    }
+    return true;
+}
+
+// Print board given cols[] where cols[r] = column index of queen in row r
+void printSolution(int *cols, int n) {
+    for (int r = 0; r < n; r++) {
+        for (int c = 0; c < n; c++) {
+            if (cols[r] == c) cout << "Q ";
+            else cout << ". ";
+        }
+        cout << "\n";
+    }
+    cout << "\n";
+}
+
+// Recursive backtracking: place queen row-by-row
+void solveNQueensRec(int *cols, int row, int n, long &count) {
+    if (row == n) {
+        // found valid placement for all rows
+        count++;
+        printSolution(cols, n);
+        return;
+    }
+
+    for (int c = 0; c < n; c++) {
+        if (isSafe(cols, row, c)) {
+            cols[row] = c;               // place queen
+            solveNQueensRec(cols, row + 1, n, count);
+            // backtrack: no explicit undo required since we'll overwrite cols[row]
+        }
+    }
+}
+
+int main() {
+    int n;
+    cout << "Enter N (number of queens / board size): ";
+    cin >> n;
+    if (n <= 0) {
+        cout << "N must be positive.\n";
+        return 0;
+    }
+
+    // allocate array to store queen column for each row
+    int *cols = new int[n];
+
+    long solutionCount = 0;
+    cout << "\nAll solutions for " << n << "-Queens:\n\n";
+    solveNQueensRec(cols, 0, n, solutionCount);
+
+    cout << "Total solutions: " << solutionCount << "\n";
+
+    delete[] cols;
+    return 0;
+}

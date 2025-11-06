@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Database Management - PHP & MySQL</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f3f3f3; padding: 40px; }
+        h2 { color: #333; }
+        table { border-collapse: collapse; width: 80%; margin-top: 20px; background: white; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: center; }
+        th { background-color: #eee; }
+        form { margin-bottom: 20px; background: white; padding: 15px; border-radius: 5px; width: 70%; }
+        input, button { padding: 8px; margin: 5px; }
+        .btn { padding: 6px 10px; text-decoration: none; color: white; border-radius: 4px; }
+        .edit { background: #4CAF50; }
+        .delete { background: #f44336; }
+    </style>
+</head>
+<body>
+
+<h2>Student Database Management (PHP + MySQL + XAMPP)</h2>
+
+<?php
+// ---------------------------
+// DATABASE CONNECTION
+// ---------------------------
+$servername = "localhost";
+$username = "root"; // default for XAMPP
+$password = "";
+$dbname = "student_db";
+
+// Create connection
+$conn = new mysqli($servername, $username, $password, $dbname);
+
+// Check connection
+if ($conn->connect_error) {
+    die("<p style='color:red;'>Connection failed: " . $conn->connect_error . "</p>");
+}
+
+// ---------------------------
+// ADD NEW STUDENT
+// ---------------------------
+if (isset($_POST['add'])) {
+    $name = $_POST['name'];
+    $email = $_POST['email'];
+    $course = $_POST['course'];
+    $conn->query("INSERT INTO students (name, email, course) VALUES ('$name', '$email', '$course')");
+    echo "<p style='color:green;'>Record added successfully!</p>";
+}
+
+// ---------------------------
+// DELETE STUDENT
+// ---------------------------
+if (isset($_GET['delete'])) {
+    $id = $_GET['delete'];
+    $conn->query("DELETE FROM students WHERE id=$id");
+    echo "<p style='color:red;'>Record deleted successfully!</p>";
+}
+
+// ---------------------------
+// UPDATE STUDENT
+// ---------------------------
+if (isset($_POST['update'])) {
+    $id = $_POST['id'];
+    $name = $_POST['name'];
+    $email = $_POST['email'];
+    $course = $_POST['course'];
+    $conn->query("UPDATE students SET name='$name', email='$email', course='$course' WHERE id=$id");
+    echo "<p style='color:blue;'>Record updated successfully!</p>";
+}
+
+// ---------------------------
+// EDIT FORM (Prefilled)
+// ---------------------------
+if (isset($_GET['edit'])) {
+    $id = $_GET['edit'];
+    $result = $conn->query("SELECT * FROM students WHERE id=$id");
+    $row = $result->fetch_assoc();
+    ?>
+    <form method="post" action="">
+        <input type="hidden" name="id" value="<?php echo $row['id']; ?>">
+        <input type="text" name="name" value="<?php echo $row['name']; ?>" required>
+        <input type="email" name="email" value="<?php echo $row['email']; ?>" required>
+        <input type="text" name="course" value="<?php echo $row['course']; ?>" required>
+        <button type="submit" name="update">Update Student</button>
+    </form>
+    <?php
+} else {
+    ?>
+    <form method="post" action="">
+        <input type="text" name="name" placeholder="Enter Name" required>
+        <input type="email" name="email" placeholder="Enter Email" required>
+        <input type="text" name="course" placeholder="Enter Course" required>
+        <button type="submit" name="add">Add Student</button>
+    </form>
+    <?php
+}
+
+// ---------------------------
+// DISPLAY TABLE
+// ---------------------------
+$result = $conn->query("SELECT * FROM students");
+if ($result->num_rows > 0) {
+    echo "<table>
+            <tr><th>ID</th><th>Name</th><th>Email</th><th>Course</th><th>Action</th></tr>";
+    while ($row = $result->fetch_assoc()) {
+        echo "<tr>
+                <td>{$row['id']}</td>
+                <td>{$row['name']}</td>
+                <td>{$row['email']}</td>
+                <td>{$row['course']}</td>
+                <td>
+                    <a class='btn edit' href='?edit={$row['id']}'>Edit</a>
+                    <a class='btn delete' href='?delete={$row['id']}'>Delete</a>
+                </td>
+              </tr>";
+    }
+    echo "</table>";
+} else {
+    echo "<p>No student records found.</p>";
+}
+
+// Close connection
+$conn->close();
+?>
+
+</body>
+</html>
+
+student_db database 
+students 
+  CREATE TABLE IF NOT EXISTS students (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL,
+    course VARCHAR(100) NOT NULL
+  )

@@ -1,0 +1,90 @@
+// -------------------------------
+// MongoDB – Aggregation, Indexing, MapReduce
+// -------------------------------
+
+// Use database
+use("salesDB");
+
+// Create and insert sample data
+db.sales.insertMany([
+  { item: "Pen", category: "Stationery", price: 10, quantity: 100, region: "North" },
+  { item: "Pencil", category: "Stationery", price: 5, quantity: 150, region: "South" },
+  { item: "Notebook", category: "Stationery", price: 50, quantity: 200, region: "East" },
+  { item: "Bag", category: "Accessories", price: 500, quantity: 50, region: "West" },
+  { item: "Eraser", category: "Stationery", price: 3, quantity: 80, region: "North" },
+  { item: "Bottle", category: "Accessories", price: 200, quantity: 60, region: "South" }
+]);
+
+// -------------------------------
+// 🔹 AGGREGATION OPERATIONS
+// -------------------------------
+
+// 1️⃣ Total sales amount per category
+db.sales.aggregate([
+  {
+    $group: {
+      _id: "$category",
+      totalSales: { $sum: { $multiply: ["$price", "$quantity"] } }
+    }
+  }
+]);
+
+// 2️⃣ Average price of items per category
+db.sales.aggregate([
+  {
+    $group: {
+      _id: "$category",
+      averagePrice: { $avg: "$price" }
+    }
+  }
+]);
+
+// 3️⃣ Count of items sold by region
+db.sales.aggregate([
+  {
+    $group: {
+      _id: "$region",
+      totalItemsSold: { $sum: "$quantity" }
+    }
+  }
+]);
+
+// -------------------------------
+// 🔹 INDEXING
+// -------------------------------
+
+// Create index on item field
+db.sales.createIndex({ item: 1 });
+
+// Create compound index on category and region
+db.sales.createIndex({ category: 1, region: 1 });
+
+// Check all indexes
+db.sales.getIndexes();
+
+// Query using index
+db.sales.find({ category: "Stationery" }).explain("executionStats");
+
+// -------------------------------
+// 🔹 MAP-REDUCE OPERATION
+// -------------------------------
+
+// Define map function
+var mapFunction = function () {
+  emit(this.category, this.price * this.quantity);
+};
+
+// Define reduce function
+var reduceFunction = function (keyCategory, valuesSales) {
+  return Array.sum(valuesSales);
+};
+
+// Execute map-reduce
+db.sales.mapReduce(
+  mapFunction,
+  reduceFunction,
+  { out: "total_sales_by_category" }
+);
+
+// Display map-reduce results
+db.total_sales_by_category.find();

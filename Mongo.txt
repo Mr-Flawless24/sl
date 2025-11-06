@@ -1,0 +1,40 @@
+sudo apt update
+sudo apt install -y mongodb
+sudo systemctl start mongodb
+sudo systemctl enable mongodb
+sudo systemctl status mongodb
+mongosh
+// ---------------------------
+// MongoDB CRUD Operations
+// ---------------------------
+
+use companyDB;
+
+db.createCollection("employees");
+
+db.employees.insertOne({ name: "Amit", age: 28, department: "HR", salary: 50000 });
+
+db.employees.insertMany([
+  { name: "Riya", age: 26, department: "Finance", salary: 60000 },
+  { name: "Suresh", age: 30, department: "IT", salary: 65000 },
+  { name: "Neha", age: 25, department: "IT", salary: 58000 },
+  { name: "Vikas", age: 29, department: "Sales", salary: 47000 }
+]);
+
+db.employees.find();
+
+db.employees.findOne({ name: "Riya" });
+
+db.employees.find({ department: "IT" });
+
+db.employees.find({ salary: { $gt: 55000 } });
+
+db.employees.updateOne({ name: "Amit" }, { $set: { salary: 52000 } });
+
+db.employees.updateMany({ department: "IT" }, { $inc: { salary: 2000 } });
+
+db.employees.deleteOne({ name: "Riya" });
+
+db.employees.deleteMany({ department: "HR" });
+
+db.employees.find().pretty();

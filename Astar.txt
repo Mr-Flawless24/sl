@@ -1,0 +1,173 @@
+#include <iostream>
+using namespace std;
+
+#define N 3  // 3x3 puzzle
+
+// Goal state
+int goal[N][N] = {
+    {1, 2, 3},
+    {4, 5, 6},
+    {7, 8, 0}
+};
+
+// Directions: Down, Left, Up, Right
+int row[] = {1, 0, -1, 0};
+int col[] = {0, -1, 0, 1};
+
+// ---------- Structure to represent a state ----------
+struct Node {
+    int puzzle[N][N];
+    int x, y;         // Blank tile position
+    int level;        // g(n): depth from start
+    int cost;         // h(n): heuristic cost
+    Node* parent;     // To trace solution path
+};
+
+// ---------- Function to print a puzzle state ----------
+void printPuzzle(int puzzle[N][N]) {
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < N; j++) {
+            if (puzzle[i][j] == 0)
+                cout << "  ";
+            else
+                cout << puzzle[i][j] << " ";
+        }
+        cout << endl;
+    }
+    cout << "-----------" << endl;
+}
+
+// ---------- Function to copy a puzzle ----------
+void copyPuzzle(int src[N][N], int dest[N][N]) {
+    for (int i = 0; i < N; i++)
+        for (int j = 0; j < N; j++)
+            dest[i][j] = src[i][j];
+}
+
+// ---------- Function to calculate Manhattan distance ----------
+int calculateHeuristic(int puzzle[N][N]) {
+    int cost = 0;
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < N; j++) {
+            int val = puzzle[i][j];
+            if (val != 0) {
+                int goalX = (val - 1) / N;
+                int goalY = (val - 1) % N;
+                int dx = goalX - i;
+                if (dx < 0) dx = -dx; // manual abs
+                int dy = goalY - j;
+                if (dy < 0) dy = -dy;
+                cost += dx + dy;
+            }
+        }
+    }
+    return cost;
+}
+
+// ---------- Function to check if a move is valid ----------
+int isSafe(int x, int y) {
+    return (x >= 0 && x < N && y >= 0 && y < N);
+}
+
+// ---------- Function to create a new node ----------
+Node* newNode(int puzzle[N][N], int x, int y, int newX, int newY, int level, Node* parent) {
+    Node* node = new Node;
+    copyPuzzle(puzzle, node->puzzle);
+
+    // Swap blank tile with the target tile
+    int temp = node->puzzle[x][y];
+    node->puzzle[x][y] = node->puzzle[newX][newY];
+    node->puzzle[newX][newY] = temp;
+
+    node->x = newX;
+    node->y = newY;
+    node->level = level;
+    node->cost = calculateHeuristic(node->puzzle);
+    node->parent = parent;
+    return node;
+}
+
+// ---------- Function to print path from root to goal ----------
+void printPath(Node* root) {
+    if (root == NULL)
+        return;
+    printPath(root->parent);
+    printPuzzle(root->puzzle);
+}
+
+// ---------- Simple priority function (returns node with min f = g+h) ----------
+int findMinIndex(Node* list[], int size) {
+    int minIndex = 0;
+    int minValue = list[0]->cost + list[0]->level;
+    for (int i = 1; i < size; i++) {
+        int f = list[i]->cost + list[i]->level;
+        if (f < minValue) {
+            minValue = f;
+            minIndex = i;
+        }
+    }
+    return minIndex;
+}
+
+// ---------- A* Search Implementation ----------
+void solve(int initial[N][N], int x, int y) {
+    Node* openList[100];
+    int openCount = 0;
+
+    Node* start = newNode(initial, x, y, x, y, 0, NULL);
+    openList[openCount++] = start;
+
+    while (openCount > 0) {
+        int index = findMinIndex(openList, openCount);
+        Node* current = openList[index];
+
+        // Remove from open list
+        for (int i = index; i < openCount - 1; i++)
+            openList[i] = openList[i + 1];
+        openCount--;
+
+        // Goal test
+        if (calculateHeuristic(current->puzzle) == 0) {
+            cout << "\nSolution found!\n";
+            printPath(current);
+            return;
+        }
+
+        // Generate next moves
+        for (int i = 0; i < 4; i++) {
+            int newX = current->x + row[i];
+            int newY = current->y + col[i];
+
+            if (isSafe(newX, newY)) {
+                Node* child = newNode(current->puzzle, current->x, current->y, newX, newY, current->level + 1, current);
+                openList[openCount++] = child;
+            }
+        }
+    }
+    cout << "No solution found.\n";
+}
+
+// ---------- Main Function ----------
+int main() {
+    int initial[N][N];
+    int x, y;
+
+    cout << "Enter initial 3x3 puzzle configuration (use 0 for blank):\n";
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < N; j++) {
+            cin >> initial[i][j];
+            if (initial[i][j] == 0) {
+                x = i;
+                y = j;
+            }
+        }
+    }
+
+    cout << "\nSolving 8-Puzzle using A* Search Algorithm...\n";
+    solve(initial, x, y);
+    return 0;
+}
+#Enter initial 3x3 puzzle configuration (use 0 for blank):
+1 2 3
+5 0 6
+4 7 8

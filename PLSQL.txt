@@ -1,0 +1,52 @@
+-- Create old roll call table
+CREATE TABLE O_Roll_Call (
+    roll_no NUMBER PRIMARY KEY,
+    name VARCHAR2(50),
+    course VARCHAR2(50)
+);
+
+-- Create new roll call table
+CREATE TABLE N_Roll_Call (
+    roll_no NUMBER PRIMARY KEY,
+    name VARCHAR2(50),
+    course VARCHAR2(50)
+);
+
+-- Insert sample data
+INSERT INTO O_Roll_Call VALUES (1, 'Amit', 'AI');
+INSERT INTO O_Roll_Call VALUES (2, 'Riya', 'DS');
+INSERT INTO N_Roll_Call VALUES (2, 'Riya', 'DS');
+INSERT INTO N_Roll_Call VALUES (3, 'Suresh', 'AI');
+INSERT INTO N_Roll_Call VALUES (4, 'Neha', 'ML');
+
+COMMIT;
+
+-- PL/SQL block using parameterized cursor
+DECLARE
+    CURSOR cur_new (c_course VARCHAR2) IS
+        SELECT roll_no, name, course 
+        FROM N_Roll_Call 
+        WHERE course = c_course;
+
+    v_roll  N_Roll_Call.roll_no%TYPE;
+    v_name  N_Roll_Call.name%TYPE;
+    v_course N_Roll_Call.course%TYPE;
+BEGIN
+    FOR rec IN cur_new('AI') LOOP
+        SELECT COUNT(*) INTO v_roll 
+        FROM O_Roll_Call 
+        WHERE roll_no = rec.roll_no;
+
+        IF v_roll = 0 THEN
+            INSERT INTO O_Roll_Call VALUES (rec.roll_no, rec.name, rec.course);
+            DBMS_OUTPUT.PUT_LINE('Inserted: ' || rec.name);
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('Skipped (Already Exists): ' || rec.name);
+        END IF;
+    END LOOP;
+END;
+/
+
+-- Check merged data
+SELECT * FROM O_Roll_Call;
+ 
