@@ -1,0 +1,163 @@
+-- ================================================
+-- 1. Create a database named "university_db"
+-- ================================================
+CREATE DATABASE university_db;
+USE university_db;
+
+-- ================================================
+-- 2. Create "professors" table
+-- ================================================
+CREATE TABLE professors (
+    professor_id INT PRIMARY KEY AUTO_INCREMENT,
+    professor_name VARCHAR(100) NOT NULL,
+    department VARCHAR(100) NOT NULL,
+    salary DECIMAL(10,2),
+    CONSTRAINT chk_salary CHECK (salary > 0),
+    CONSTRAINT unique_prof UNIQUE (professor_name, department)
+);
+
+-- ================================================
+-- 3. Create an index on "professor_name"
+-- ================================================
+CREATE INDEX idx_professor_name ON professors(professor_name);
+
+-- ================================================
+-- 4. UNIQUE constraint already included above
+-- (professor_name, department)
+
+-- ================================================
+-- 5. CHECK constraint on salary already included above
+-- (salary > 0)
+
+-- ================================================
+-- 6. Create a VIEW named "professor_details"
+-- ================================================
+CREATE VIEW professor_details AS
+SELECT professor_id, professor_name, department, salary
+FROM professors;
+
+-- ================================================
+-- 7. Insert at least 10 values
+-- ================================================
+INSERT INTO professors (professor_name, department, salary) VALUES
+('Alice', 'Computer Science', 180000),
+('Bob', 'Mechanical', 120000),
+('Charlie', 'Electrical', 155000),
+('David', 'Computer Science', 210000),
+('Evelyn', 'Mathematics', 140000),
+('Frank', 'Physics', 175000),
+('Grace', 'Computer Science', 195000),
+('Henry', 'Civil', 160000),
+('Isabella', 'Mechanical', 130000),
+('Jack', 'Computer Science', 250000);
+
+-- ================================================
+-- 8. The department professor “ABC” works in.
+-- ================================================
+SELECT department
+FROM professors
+WHERE professor_name = 'ABC';
+
+-- ================================================
+-- 9. All the professor names that begin with letter ‘A’
+-- ================================================
+SELECT professor_name
+FROM professors
+WHERE professor_name LIKE 'A%';
+
+-- ================================================
+-- 10. All the professors in the “Computer Science” department
+-- ================================================
+SELECT professor_name
+FROM professors
+WHERE department = 'Computer Science';
+
+-- ================================================
+-- 11. All the departments in the table with no duplicates
+-- ================================================
+SELECT DISTINCT department
+FROM professors;
+
+-- ================================================
+-- 12. The number of professors whose salary is greater than 1,50,000
+-- ================================================
+SELECT COUNT(*) AS total_professors
+FROM professors
+WHERE salary > 150000;
+
+-- ================================================
+-- 13. All departments and their aggregate (total) salaries
+-- ================================================
+SELECT department, SUM(salary) AS total_salary
+FROM professors
+GROUP BY department;
+
+-- ================================================
+-- 14. The name and salary of the professor with highest salary
+-- ================================================
+SELECT professor_name, salary
+FROM professors
+WHERE salary = (SELECT MAX(salary) FROM professors);
+
+-- ================================================
+-- 15. The name and salary of the professor with the highest salary in the “CS Department”
+-- ================================================
+SELECT professor_name, salary
+FROM professors
+WHERE department = 'Computer Science'
+ORDER BY salary DESC
+LIMIT 1;
+
+-- ================================================
+-- 16. Name and salary of the 5 highest earning professors
+-- ================================================
+SELECT professor_name, salary
+FROM professors
+ORDER BY salary DESC
+LIMIT 5;
+
+-- ================================================
+-- 17. The number of unique departments in the table
+-- ================================================
+SELECT COUNT(DISTINCT department) AS total_departments
+FROM professors;
+
+-- ================================================
+-- 18. Create table "student" with student_id, first_name, and last_name
+-- ================================================
+CREATE TABLE student (
+    student_id INT PRIMARY KEY AUTO_INCREMENT,
+    first_name VARCHAR(50),
+    last_name VARCHAR(50)
+);
+
+-- ================================================
+-- 19. Create a sequence for student_ids and Insert into STUDENT using the sequence
+-- Note: MySQL doesn’t support standalone SEQUENCE natively like Oracle,
+-- but AUTO_INCREMENT acts as an implicit sequence.
+-- ================================================
+INSERT INTO student (first_name, last_name) VALUES
+('Ravi', 'Kumar'),
+('Sneha', 'Patil'),
+('Aarav', 'Sharma'),
+('Neha', 'Gupta'),
+('Vijay', 'Singh');
+
+-- ================================================
+-- 20. Create a synonym for the ENROLLMENT table and use it in a query
+-- MySQL does not support CREATE SYNONYM like Oracle.
+-- Instead, we can use a VIEW as a synonym.
+-- ================================================
+CREATE TABLE enrollment (
+    enrollment_id INT PRIMARY KEY AUTO_INCREMENT,
+    student_id INT,
+    course_id INT,
+    enrollment_date DATE
+);
+
+-- Create synonym-like VIEW
+CREATE VIEW enrollment_syn AS
+SELECT * FROM enrollment;
+
+-- Use synonym in query
+SELECT * FROM enrollment_syn;
