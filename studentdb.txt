@@ -1,0 +1,149 @@
+-- =========================================
+-- 1. Create Database
+-- =========================================
+CREATE DATABASE student_course_db;
+USE student_course_db;
+
+-- =========================================
+-- 2. Create Tables
+-- =========================================
+CREATE TABLE students (
+    student_id INT PRIMARY KEY,
+    student_name VARCHAR(100),
+    age INT,
+    gender VARCHAR(10),
+    email VARCHAR(100)
+);
+
+CREATE TABLE courses (
+    course_id INT PRIMARY KEY,
+    course_name VARCHAR(100),
+    credit_hours INT,
+    department VARCHAR(50)
+);
+
+CREATE TABLE enrollments (
+    enrollment_id INT PRIMARY KEY AUTO_INCREMENT,
+    student_id INT,
+    course_id INT,
+    enrollment_date DATE,
+    FOREIGN KEY (student_id) REFERENCES students(student_id),
+    FOREIGN KEY (course_id) REFERENCES courses(course_id)
+);
+
+-- =========================================
+-- 3. Insert Sample Data
+-- =========================================
+INSERT INTO students VALUES
+(101, 'Alice', 20, 'Female', 'alice@example.com'),
+(102, 'Bob', 22, 'Male', 'bob@example.com'),
+(103, 'Charlie', 19, 'Male', 'charlie@mail.com'),
+(104, 'Diana', 24, 'Female', 'diana@example.com'),
+(105, 'Ethan', 26, 'Male', 'ethan@mail.com');
+
+INSERT INTO courses VALUES
+(101, 'Database Systems', 4, 'IT'),
+(102, 'Computer Networks', 3, 'IT'),
+(103, 'Mathematics', 4, 'Science'),
+(104, 'Physics', 3, 'Science'),
+(105, 'English', 2, 'Arts');
+
+INSERT INTO enrollments (student_id, course_id, enrollment_date) VALUES
+(101, 101, '2025-01-10'),
+(102, 101, '2025-01-12'),
+(103, 103, '2025-01-14'),
+(104, 102, '2025-01-16'),
+(101, 102, '2025-01-18');
+
+-- =========================================
+-- 4. Queries
+-- =========================================
+
+-- 1. Retrieve the names of all students along with their enrolled courses.
+SELECT s.student_name, c.course_name
+FROM students s
+JOIN enrollments e ON s.student_id = e.student_id
+JOIN courses c ON e.course_id = c.course_id;
+
+-- 2. Retrieve the total number of enrolled students in each course.
+SELECT c.course_name, COUNT(e.student_id) AS total_students
+FROM courses c
+LEFT JOIN enrollments e ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name;
+
+-- 3. Retrieve the student names who have not enrolled in any course.
+SELECT s.student_name
+FROM students s
+LEFT JOIN enrollments e ON s.student_id = e.student_id
+WHERE e.student_id IS NULL;
+
+-- 4. Update the credit hours for the course with course_id 101.
+UPDATE courses
+SET credit_hours = 5
+WHERE course_id = 101;
+
+-- 5. Delete the enrollment record for student_id 102 and course_id 105.
+DELETE FROM enrollments
+WHERE student_id = 102 AND course_id = 105;
+
+-- 6. Retrieve the course names and their respective departments using a subquery.
+SELECT course_name, 
+       (SELECT department FROM courses c2 WHERE c2.course_id = c1.course_id) AS department
+FROM courses c1;
+
+-- 7. Create a view to display the details of enrolled students and their courses.
+CREATE VIEW enrolled_students_view AS
+SELECT s.student_id, s.student_name, c.course_name, c.department, e.enrollment_date
+FROM students s
+JOIN enrollments e ON s.student_id = e.student_id
+JOIN courses c ON e.course_id = c.course_id;
+
+-- 8. Retrieve the course names and credit hours for all courses along with the names of students enrolled in each course.
+SELECT c.course_name, c.credit_hours, s.student_name
+FROM courses c
+LEFT JOIN enrollments e ON c.course_id = e.course_id
+LEFT JOIN students s ON e.student_id = s.student_id;
+
+-- 9. Retrieve the course names and the number of enrolled students for each course, ordered by the number of enrolled students in descending order.
+SELECT c.course_name, COUNT(e.student_id) AS total_students
+FROM courses c
+LEFT JOIN enrollments e ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name
+ORDER BY total_students DESC;
+
+-- 10. Retrieve the names of students who are enrolled in courses offered by the 'IT' department.
+SELECT DISTINCT s.student_name
+FROM students s
+JOIN enrollments e ON s.student_id = e.student_id
+JOIN courses c ON e.course_id = c.course_id
+WHERE c.department = 'IT';
+
+-- 11. Retrieve the student names and their enrolled courses for students aged between 18 and 25 years.
+SELECT s.student_name, c.course_name
+FROM students s
+JOIN enrollments e ON s.student_id = e.student_id
+JOIN courses c ON e.course_id = c.course_id
+WHERE s.age BETWEEN 18 AND 25;
+
+-- 12. Retrieve the course names and the count of male and female students enrolled in each course.
+SELECT c.course_name,
+       SUM(CASE WHEN s.gender = 'Male' THEN 1 ELSE 0 END) AS male_students,
+       SUM(CASE WHEN s.gender = 'Female' THEN 1 ELSE 0 END) AS female_students
+FROM courses c
+JOIN enrollments e ON c.course_id = e.course_id
+JOIN students s ON e.student_id = s.student_id
+GROUP BY c.course_name;
+
+-- 13. Retrieve the student names and the course names they are enrolled in, sorted alphabetically by student names.
+SELECT s.student_name, c.course_name
+FROM students s
+JOIN enrollments e ON s.student_id = e.student_id
+JOIN courses c ON e.course_id = c.course_id
+ORDER BY s.student_name ASC;
+
+-- 14. Retrieve the student names and their enrolled courses for students whose email ends with '@example.com'.
+SELECT s.student_name, c.course_name
+FROM students s
+JOIN enrollments e ON s.student_id = e.student_id
+JOIN courses c ON e.course_id = c.course_id
+WHERE s.email LIKE '%@example.com';
